@@ -6,7 +6,8 @@
 .rpt{margin-top:8px;font-size:14px;line-height:1.6;background:var(--okbg);border-radius:12px;padding:8px}
 .catgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
 .catc{text-align:center}.catc img{height:130px;width:auto;max-width:100%}.catc b,.catc small{display:block}.catc small{color:var(--mut)}
-.catc.lk img,.catc.lk div{filter:brightness(0) opacity(.25)}
+.catc.lk>img,.catc.lk>div{filter:brightness(0) opacity(.25)}
+.catc div img{height:56px;width:auto}
 .sc.lk{opacity:.5}
 .fest{width:100%;border:0;border-radius:16px;padding:10px;margin-bottom:10px;background:#c0392b;color:#fff;font:inherit;font-weight:800;cursor:pointer}
 #snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
@@ -21,3 +22,5 @@
 #duel .mid{text-align:center}#duel .mid .btn{padding:4px 12px;font-size:13px}
 @media (min-width:700px){#duel{padding-right:96px}}
 @media print{#helpb,#snow{display:none!important}}
+.mo>.card{margin:auto}
+#bd{padding:6px 0;margin:4px auto}

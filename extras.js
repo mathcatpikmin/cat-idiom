@@ -68,7 +68,7 @@ const STORY={
 '嗟來之食':'饑荒時有人不禮貌地喊餓著的人來吃，那人寧可不吃，也要保有尊嚴。（《禮記》）',
 '杏林春暖':'名醫董奉治病不收錢，只請病人康復後種杏樹，幾年後成了一片杏林。'};
 {const o=codex;codex=function(f){o(f);if(typeof CV==='number'&&CV>=0){const a=ALL[CV],c=app.querySelector('.cv');if(!c)return;
- const st=STORY[a[0]],d=document.createElement('div');d.innerHTML=`${st?`<div class="story"><b>📜 成語故事</b><p>${st}</p></div>`:''}<p>聽一聽 ${sayBtn(a[0]+'。'+a[2]+'。'+a[3]+(st?'。'+st:''))}</p>`;d.onclick=e=>e.stopPropagation();c.appendChild(d)}}}
+ const st=STORY[a[0]],d=document.createElement('div');d.innerHTML=`${st?`<div class="story"><b>📜 成語故事</b><p>${st}</p></div>`:''}<p>聽一聽 ${sayBtn(a[0]+'。'+a[2]+'。'+a[3]+(st?'。'+st:''))}</p>`;d.onclick=e=>e.stopPropagation();const b=[...c.children].find(e=>e.tagName==='BUTTON'||e.querySelector('button'));b?c.insertBefore(d,b):c.appendChild(d)}}}
 
 let Q=null;
 function quizRender(){const q=Q,it=q.list[q.i],a=idmAt(it),done=q.ans!==null;
@@ -194,7 +194,7 @@ function tutAsk(){const x=ex(),p=cur();if(x.tut!==null)return;if(cleared()||owne
  const d=document.createElement('div');d.className='mo';d.innerHTML=`<div class="card">${capoo('h',130)}<h2>嗨，我是胖橘！</h2><p>要我帶你玩，還是你自己玩？</p><div class="row"><button class="btn g" onclick="tutSet(1)">帶我玩</button><button class="btn w" onclick="tutSet(0)">我自己玩</button></div></div>`;app.appendChild(d)}
 function tutSet(v){ex().tut=v;save();home();if(v)toast('先點「填字冒險」，過一關就會打開新功能')}
 const HELP={home:'這裡是首頁。「今日任務」做完會得到肉乾。第一次玩可以先點「填字冒險」。',scenes:'選一個主題，再選關卡。',levels:'點一個關卡開始。',play:'先點空格，再點下面的字。想不到可以按「提示」，按 🔊 可以聽題目。',fx:'兩個字很像，選出正確的那一個。',sen:'讀句子，選出最合適的成語。',resc:'答對成語，就能救下被困住的小貓。',pzlist:'點日期看圖猜成語。',pz:'看圖，把四個字依序排好。',wr:'用手指把缺的字寫出來。',rvhome:'複習以前答錯的成語。',rv:'複習以前答錯的成語。',house:'用肉乾買衣服和家具，友好度夠了可以邀請朋友。',codex:'點學會的成語卡，可以看意思、例句和故事。',fs:'和家人朋友加好友、互送道具。',hb:'看看誰答對最多。',book:'達成條件就能認識新的貓咪。',badge:'完成目標拿徽章。',duel:'兩個人面對面，先答對的得分。',lv:'輸入老師給的代碼開始玩。',admlogin:'只有老師本人需要登入這裡。',lock:'今天的任務完成了，讓眼睛休息，明天再來。',av:'選一個大頭貼。',pmenu:'選一種學習單，印出來在紙上玩。',print:'按「列印」，或用瀏覽器選單列印。',board:'看看大家的挑戰分數。',fest:'點 🔊 聽節日成語，讀完可以領肉乾。',login:'選身分登入。玩家用名字和生日 4 碼。',cloud:'5 碼備份碼可以在別的裝置載入進度。',par:'綁定孩子後可以看學習狀況。'};
-function helpOpen(){const d=document.createElement('div');d.className='mo';d.innerHTML=`<div class="card">${capoo('n',90)}<p style="line-height:1.7">${HELP[SCR]||'按左上角的 ← 可以回上一頁。'}</p><div class="row"><button class="btn g" onclick="this.closest('.mo').remove()">知道了</button>${SCR==='home'&&!isG()&&cleared()<5?`<button class="btn w" onclick="tutSet(1)">帶我重新玩一次</button>`:''}</div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('button'))d.remove()})}
+function helpOpen(){const d=document.createElement('div');d.className='mo';d.innerHTML=`<div class="card">${capoo('n',90)}<p style="line-height:1.7">${HELP[SCR]||'按左上角的 ← 可以回上一頁。'}</p><div class="row"><button class="btn g" onclick="this.closest('.mo').remove()">知道了</button>${SCR==='home'&&cleared()<5?`<button class="btn w" onclick="tutSet(1)">帶我重新玩一次</button>`:''}</div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('button'))d.remove()})}
 {const b=document.createElement('button');b.id='helpb';b.className='no';b.textContent='？';b.setAttribute('aria-label','說明');b.onclick=helpOpen;document.body.appendChild(b)}
 
 /* ---------- 首頁加上新功能 ---------- */
