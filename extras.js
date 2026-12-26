@@ -7,13 +7,12 @@ const idmAt=k=>ALL[IDX[k]];
 const owned=()=>Object.keys(cur().m.c).length;
 
 /* ---------- 新增的玩家進度（跟著雲端備份走；不可用巢狀陣列） ---------- */
-const X0=()=>({resc:0,sen:0,duel:0,saved:{},badges:{},tut:null,mute:0,goalWk:'',season:''});
+const X0=()=>({resc:0,sen:0,duel:0,saved:{},badges:{},seen:-1,mute:0,goalWk:'',season:''});
 function ex(){const m=cur().m;if(!m.x||typeof m.x!=='object')m.x={};const d=X0();for(const k in d)if(!(k in m.x))m.x[k]=d[k];return m.x}
 function xMerge(a,b){if(!b.x||typeof b.x!=='object')return;a.x=Object.assign(X0(),a.x);const A=a.x,B=b.x;
- ['resc','sen','duel'].forEach(k=>{const v=num(B[k]);if(v>A[k])A[k]=v});
+ ['resc','sen','duel','seen'].forEach(k=>{const v=num(B[k]);if(v>A[k])A[k]=v});
  ['saved','badges'].forEach(k=>{if(B[k]&&typeof B[k]==='object')for(const i in B[k])A[k][i]=1});
- ['goalWk','season'].forEach(k=>{if(typeof B[k]==='string'&&B[k]>A[k])A[k]=B[k]});
- if(A.tut===null&&(B.tut===0||B.tut===1))A.tut=B.tut}
+ ['goalWk','season'].forEach(k=>{if(typeof B[k]==='string'&&B[k]>A[k])A[k]=B[k]});}
 
 /* ---------- 聲音與朗讀 ---------- */
 let AC=null;
@@ -27,7 +26,7 @@ const sayBtn=t=>`<button class="say" data-say="${esc(t)}" onclick="event.stopPro
 {const o=fxPick;fxPick=function(i){const x=X,go=x&&x.ans===null&&!x.done&&x.o,ok=go&&x.o[i]===x.q[x.i][1];o(i);if(go)sfx(ok?'ok':'no')}}
 {const o=pzCheck;pzCheck=function(){o();if(Z&&Z.ok)sfx('win')}}
 {const o=wrResult;wrResult=function(ok){sfx(ok?'ok':'no');o(ok)}}
-{const o=addWrong;addWrong=function(k){o(k);if(k in IDX){delete ex().saved[k];toast('有一隻小貓被困住了，到「救救小貓」把牠救出來！')}}}
+{const o=addWrong;addWrong=function(k){o(k);if(k in IDX){delete ex().saved[k];opened('rescue')&&toast('有一隻小貓被困住了，到「救救小貓」把牠救出來！')}}}
 
 /* ---------- 共用畫面 ---------- */
 const topBar=(t,back)=>`<div class="top"><button class="btn w" onclick="${back||'home()'}">←</button><b style="flex:1;font-size:20px">${t}</b></div>`;
@@ -90,7 +89,7 @@ function rescue(){if(locked())return lockScreen();SCR='resc';const t=trapped();
 /* ---------- 8. 貓咪圖鑑 ＋ 6. 徽章 ---------- */
 const CATS=[['orange','胖橘','愛吃又愛撒嬌的主角','一開始就有',m=>true],['white','雪雪','安靜細心的白貓','收集 10 個成語',m=>Object.keys(m.c).length>=10],['calico','花花','笑咪咪的三花貓','連續玩 3 天',m=>m.best>=3],['cow','哞哞','愛搖鈴鐺的乳牛貓','救出 3 隻小貓',m=>ex().resc>=3],['siamese','小暹','藍眼睛的暹羅貓','收集 40 個成語',m=>Object.keys(m.c).length>=40]];
 const BD=[['🌱','成語新手','收集 10 個成語',m=>Object.keys(m.c).length>=10],['📚','成語達人','收集 50 個成語',m=>Object.keys(m.c).length>=50],['🎓','百語大師','收集 100 個成語',m=>Object.keys(m.c).length>=100],['🔥','三天不中斷','連續 3 天',m=>m.best>=3],['🌟','一週好習慣','連續 7 天',m=>m.best>=7],['🧩','填字高手','通過 10 個填字關卡',(m,p)=>Object.keys(p.s).filter(k=>/^\d/.test(k)).length>=10],['🏅','滿星收藏','5 個關卡拿到三顆星',(m,p)=>Object.values(p.s).filter(v=>v===3).length>=5],['✍️','造句小作家','造句答對 20 題',m=>ex().sen>=20],['🆘','救貓英雄','救出 10 隻小貓',m=>ex().resc>=10],['⚔️','親子同樂','完成 3 場雙人對戰',m=>ex().duel>=3]];
-function checkBadges(){const p=cur(),x=ex();BD.forEach(b=>{if(!x.badges[b[1]]&&b[3](p.m,p)){x.badges[b[1]]=1;toast(b[0]+' 獲得徽章「'+b[1]+'」');save()}})}
+function checkBadges(){const p=cur(),x=ex();BD.forEach(b=>{if(!x.badges[b[1]]&&b[3](p.m,p)){x.badges[b[1]]=1;opened('badges')&&toast(b[0]+' 獲得徽章「'+b[1]+'」');save()}})}
 function catBook(){SCR='book';const m=cur().m;app.innerHTML=topBar('🐱 貓咪圖鑑')+`<div class="catgrid">${CATS.map(c=>{const ok=c[4](m);return `<div class="card catc ${ok?'':'lk'}"><img alt="" src="img/cat-${c[0]}.webp"><b>${ok?c[1]:'？？？'}</b><small>${ok?c[2]:'解鎖條件：'+c[3]}</small></div>`}).join('')}</div><div class="card" style="margin-top:12px"><b>朋友們</b><div class="catgrid">${FR.map(f=>`<div class="catc ${m.fr[f.id]?'':'lk'}"><div style="font-size:36px">${fArt(f)}</div><small>${m.fr[f.id]?f.n:'友好度 '+f.need}</small></div>`).join('')}</div></div>`}
 function badges(){SCR='badge';checkBadges();const x=ex();app.innerHTML=topBar('🏅 徽章')+`<div class="catgrid">${BD.map(b=>`<div class="card catc ${x.badges[b[1]]?'':'lk'}"><div style="font-size:40px">${b[0]}</div><b>${b[1]}</b><small>${b[2]}</small></div>`).join('')}</div>`}
 
@@ -185,16 +184,28 @@ async function admGo(first){const v=$('#ap').value;if(first){if(v.length<8)retur
 function duelCleanup(){if(DU){clearTimeout(DU.tm);DU=null}const el=document.getElementById('duel');el&&el.remove()}
 {const o=admRender;admRender=function(){o();const b=app.querySelector('.top button');if(b)b.setAttribute('onclick','home()')}}
 
-/* ---------- 3. 新手帶領、依序開放、「？」說明 ---------- */
-const NEED={fxStart:1,senStart:1,rescue:1,pzList:2,wrStart:3,rvHome:3,house:5,fsOpen:5,hb:5,duel:5};
+/* ---------- 3. 依等級逐步開放、「？」說明 ---------- */
+// 等級 = 通過的填字關卡數。管理者（貓咪老師登入後）不受限；填字冒險、老師出題一開始就能玩。
+const OPEN=[[1,['codex','festival'],'成語圖鑑、節日成語'],[2,['fxStart','senStart'],'火眼金睛、成語造句'],[3,['rvHome','rescue'],'溫故知新、救救小貓'],[4,['house','catBook','badges'],'胖橘小屋、貓咪圖鑑、徽章'],[5,['pzList','wrStart'],'每日看圖猜成語、龍飛鳳舞'],[6,['daily','buyBag'],'今日任務、睡袋'],[7,['duel','printMenu'],'雙人對戰、列印學習單'],[8,['fsOpen','hb','goal'],'玩家好友、英雄榜、大家一起的目標']];
+const NEED={};OPEN.forEach(o=>o[1].forEach(f=>NEED[f]=o[0]));
 const cleared=()=>Object.keys(cur().s).filter(k=>/^\d/.test(k)).length;
-function applyLocks(){const x=ex();if(x.tut!==1)return;const n=cleared();if(n>=5){x.tut=0;save();return toast('🎉 全部功能都開放了！')}
- app.querySelectorAll('button[onclick]').forEach(b=>{const f=b.getAttribute('onclick').split('(')[0],need=NEED[f];if(need&&n<need){b.classList.add('lk');b.setAttribute('onclick',`toast('再通過 ${need-n} 個填字關卡，這裡就會打開')`);const s=document.createElement('small');s.textContent='🔒 再 '+(need-n)+' 關開放';s.style.display='block';b.appendChild(s)}})}
-function tutAsk(){const x=ex(),p=cur();if(x.tut!==null)return;if(cleared()||owned()||p.role==='teacher'||p.role==='parent'){x.tut=0;return save()}
- const d=document.createElement('div');d.className='mo';d.innerHTML=`<div class="card">${capoo('h',130)}<h2>嗨，我是胖橘！</h2><p>要我帶你玩，還是你自己玩？</p><div class="row"><button class="btn g" onclick="tutSet(1)">帶我玩</button><button class="btn w" onclick="tutSet(0)">我自己玩</button></div></div>`;app.appendChild(d)}
-function tutSet(v){ex().tut=v;save();home();if(v)toast('先點「填字冒險」，過一關就會打開新功能')}
-const HELP={home:'這裡是首頁。「今日任務」做完會得到肉乾。第一次玩可以先點「填字冒險」。',scenes:'選一個主題，再選關卡。',levels:'點一個關卡開始。',play:'先點空格，再點下面的字。想不到可以按「提示」，按 🔊 可以聽題目。',fx:'兩個字很像，選出正確的那一個。',sen:'讀句子，選出最合適的成語。',resc:'答對成語，就能救下被困住的小貓。',pzlist:'點日期看圖猜成語。',pz:'看圖，把四個字依序排好。',wr:'用手指把缺的字寫出來。',rvhome:'複習以前答錯的成語。',rv:'複習以前答錯的成語。',house:'用肉乾買衣服和家具，友好度夠了可以邀請朋友。',codex:'點學會的成語卡，可以看意思、例句和故事。',fs:'和家人朋友加好友、互送道具。',hb:'看看誰答對最多。',book:'達成條件就能認識新的貓咪。',badge:'完成目標拿徽章。',duel:'兩個人面對面，先答對的得分。',lv:'輸入老師給的代碼開始玩。',admlogin:'只有老師本人需要登入這裡。',lock:'今天的任務完成了，讓眼睛休息，明天再來。',av:'選一個大頭貼。',pmenu:'選一種學習單，印出來在紙上玩。',print:'按「列印」，或用瀏覽器選單列印。',board:'看看大家的挑戰分數。',fest:'點 🔊 聽節日成語，讀完可以領肉乾。',login:'選身分登入。玩家用名字和生日 4 碼。',cloud:'5 碼備份碼可以在別的裝置載入進度。',par:'綁定孩子後可以看學習狀況。'};
-function helpOpen(){const d=document.createElement('div');d.className='mo';d.innerHTML=`<div class="card">${capoo('n',90)}<p style="line-height:1.7">${HELP[SCR]||'按左上角的 ← 可以回上一頁。'}</p><div class="row"><button class="btn g" onclick="this.closest('.mo').remove()">知道了</button>${SCR==='home'&&cleared()<5?`<button class="btn w" onclick="tutSet(1)">帶我重新玩一次</button>`:''}</div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('button'))d.remove()})}
+const opened=f=>isAdm()||cleared()>=(NEED[f]||0);
+function gate(){if(isAdm())return;const n=cleared();
+ app.querySelectorAll('button[onclick]').forEach(b=>{if(!opened(b.getAttribute('onclick').split('(')[0]))b.remove()});
+ if(!opened('daily')){app.querySelectorAll('.card>b').forEach(b=>{if(b.textContent.includes('今日任務'))b.parentNode.remove()});
+  app.querySelectorAll('.cap .chip').forEach(c=>{if(/連續|睡袋/.test(c.textContent))c.remove()});
+  const h=app.querySelector('.cap .chips+.tt');h&&h.remove()}
+ if(!opened('goal')){const g=document.getElementById('goal');g&&g.remove()}
+ app.querySelectorAll('.g2').forEach(g=>{if(!g.children.length)g.remove()});
+ const nx=OPEN.find(o=>o[0]>n),c=app.querySelector('.card.cap');
+ if(nx&&c)c.insertAdjacentHTML('afterend',`<div class="card nx" style="margin-top:12px;text-align:center"><b>⭐ 等級 ${n}</b><div class="tt">再通過 ${nx[0]-n} 個填字關卡，開放：${nx[2]}</div><div class="row" style="justify-content:center"><button class="btn g" onclick="scenes()">去闖關</button></div></div>`)}
+function popup(title,body,go){const d=document.createElement('div');d.className='mo lvup';d.innerHTML=`<div class="card">${capoo('h',120)}<h2>${title}</h2><p style="line-height:1.8">${body}</p><div class="row" style="justify-content:center">${go?'<button class="btn g" onclick="scenes()">去闖關</button>':''}<button class="btn w">知道了</button></div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('button'))d.remove()})}
+function announce(){if(isAdm())return;const x=ex(),n=cleared(),last=OPEN[OPEN.length-1][0];
+ if(x.seen<0){x.seen=n;save();if(n>=last)return;
+  return n?popup('玩法會跟著等級開放',`你現在是等級 ${n}。多通過幾個填字關卡，其他玩法就會一個一個打開。`,1):popup('嗨，我是胖橘！','先玩「填字冒險」，<br>每過一關就會打開新玩法。',1)}
+ if(n>x.seen){const got=OPEN.filter(o=>o[0]>x.seen&&o[0]<=n);x.seen=n;save();if(got.length)popup('🎉 新玩法開放！',got.map(o=>'<b>'+o[2]+'</b>').join('<br>'))}}
+const HELP={home:'這裡是首頁。先玩「填字冒險」，每過一關就會打開新玩法。',scenes:'選一個主題，再選關卡。',levels:'點一個關卡開始。',play:'先點空格，再點下面的字。想不到可以按「提示」，按 🔊 可以聽題目。',fx:'兩個字很像，選出正確的那一個。',sen:'讀句子，選出最合適的成語。',resc:'答對成語，就能救下被困住的小貓。',pzlist:'點日期看圖猜成語。',pz:'看圖，把四個字依序排好。',wr:'用手指把缺的字寫出來。',rvhome:'複習以前答錯的成語。',rv:'複習以前答錯的成語。',house:'用肉乾買衣服和家具，友好度夠了可以邀請朋友。',codex:'點學會的成語卡，可以看意思、例句和故事。',fs:'和家人朋友加好友、互送道具。',hb:'看看誰答對最多。',book:'達成條件就能認識新的貓咪。',badge:'完成目標拿徽章。',duel:'兩個人面對面，先答對的得分。',lv:'輸入老師給的代碼開始玩。',admlogin:'只有老師本人需要登入這裡。',lock:'今天的任務完成了，讓眼睛休息，明天再來。',av:'選一個大頭貼。',pmenu:'選一種學習單，印出來在紙上玩。',print:'按「列印」，或用瀏覽器選單列印。',board:'看看大家的挑戰分數。',fest:'點 🔊 聽節日成語，讀完可以領肉乾。',login:'選身分登入。玩家用名字和生日 4 碼。',cloud:'5 碼備份碼可以在別的裝置載入進度。',par:'綁定孩子後可以看學習狀況。'};
+function helpOpen(){const d=document.createElement('div');d.className='mo';const t=SCR==='home'&&opened('daily')?'這裡是首頁。「今日任務」做完會得到肉乾。':HELP[SCR]||'按左上角的 ← 可以回上一頁。';d.innerHTML=`<div class="card">${capoo('n',90)}<p style="line-height:1.7">${t}</p><div class="row"><button class="btn g">知道了</button></div></div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('button'))d.remove()})}
 {const b=document.createElement('button');b.id='helpb';b.className='no';b.textContent='？';b.setAttribute('aria-label','說明');b.onclick=helpOpen;document.body.appendChild(b)}
 
 /* ---------- 首頁加上新功能 ---------- */
@@ -203,4 +214,4 @@ function muteToggle(){const x=ex();x.mute=x.mute?0:1;save();home()}
  const top=app.querySelector('.top');if(S&&top)top.insertAdjacentHTML('afterend',`<button class="fest" onclick="festival()">${S.e} ${S.n}！點我認識節日成語 ${S.e}</button>`);
  const card=(f,e,n,d)=>`<button class="sc" onclick="${f}"><div class="em">${e}</div><b>${n}</b><small>${d}</small></button>`;
  app.insertAdjacentHTML('beforeend',`<div class="card" id="goal" style="margin-top:12px"></div><div class="g2" style="margin-top:12px">${card('senStart()','✍️','成語造句','把成語放進句子')}${card('rescue()','🆘','救救小貓',t?t+' 隻等你救':'目前都平安')}${card('duel()','⚔️','雙人對戰','同一台平板一起比')}${card('lvScreen()','🍎','老師出題','輸入代碼來挑戰')}${card('catBook()','🐱','貓咪圖鑑','收集可愛貓咪')}${card('badges()','🏅','徽章',Object.keys(x.badges).length+' / '+BD.length)}</div><div class="row" style="margin-top:12px"><button class="btn w" onclick="muteToggle()">${x.mute?'🔇 聲音已關':'🔊 聲音開著'}</button></div>`);
- applyLocks();tutAsk();checkBadges();goalLoad();snow()}}
+ gate();checkBadges();if(opened('goal'))goalLoad();snow();announce()}}

@@ -24,3 +24,4 @@
 @media print{#helpb,#snow{display:none!important}}
 .mo>.card{margin:auto}
 #bd{padding:6px 0;margin:4px auto}
+.g2>.sc:only-child{grid-column:1/-1}
