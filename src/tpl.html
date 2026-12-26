@@ -191,9 +191,9 @@ function dayRoll(p){const t=today();if(p.m.day.d!==t)p.m.day={d:t,lv:0,fx:0,cd:0
 const dayDone=d=>TASKS.map(t=>t[2](d)>=tg(t));
 function live(m){if(!m.last)return 0;const g=dnum(today())-dnum(m.last);return g<=1||m.free>=g-1?m.streak:0}
 function streakUp(){const m=cur().m,t=today();if(!m.last)m.streak=1;else{const g=dnum(t)-dnum(m.last);if(g<=0){m.last=t;return}
-  if(g===1)m.streak++;else if(m.free>=g-1){m.free-=g-1;m.streak++;toast('💤 睡袋補上了 '+(g-1)+' 天，連續天數保住了！')}else m.streak=1}
+  if(g===1)m.streak++;else if(m.free>=g-1){m.free-=g-1;m.streak++;toast('📝 幫你用了 '+(g-1)+' 張請假卡，連續天數保住了！')}else m.streak=1}
  m.last=t;if(m.streak>m.best)m.best=m.streak;
- if(m.streak%3===0&&m.free<2){m.free++;toast('連續 '+m.streak+' 天！獲得 1 個睡袋 💤')}}
+ if(m.streak%3===0&&m.free<2){m.free++;toast('持之以恆 '+m.streak+' 天！貓咪送你 1 張請假卡 📝')}}
 const FPK={lv:3,fx:1,cd:1,pz:3,wr:2};
 function fpAdd(n){const m=cur().m,b=m.fp;m.fp+=n;FR.forEach(f=>{if(b<f.need&&m.fp>=f.need)toast('🎉 友好度 '+f.need+'！'+f.e+f.n+' 可以邀請來胖橘小屋玩了')})}
 function act(kind,n){const p=cur(),m=p.m;dayRoll(p);m.day[kind]+=n||1;fpAdd((FPK[kind]||0)*(n||1));const dn=dayDone(m.day);
@@ -213,7 +213,6 @@ const restBlock=()=>`<div class="rest">${capoo('n',70)}<p style="margin:4px 0"><
 function more(){cur().m.day.snz=1;save();SCR==='fx'?fxRender():render()}
 function feed(){const m=cur().m;if(m.meat<5)return toast('肉乾不夠喔！答對題目就能賺 🥩');const s0=stage(m);m.meat-=5;m.fed++;eatM(m,.5);save();const s1=stage(m);
  toast(s1>s0?'✨ 胖橘進化成「'+STG[s1][1]+'」！':pick(['好吃！','再來一塊！','胖橘最愛肉了～']));HM='e';home();setTimeout(()=>{if(SCR==='home'){HM=null;home()}},1300)}
-function buyBag(){const m=cur().m;if(m.free>=2)return toast('睡袋最多帶 2 個喔');if(m.meat<40)return toast('需要 40 🥩 才能買睡袋');m.meat-=40;m.free++;save();toast('買到睡袋了 💤');home()}
 /* ---------- 雲端 ---------- */
 let DB=null,CAN=null,SCR='',HM=null;
 const FBC={apiKey:"AIzaSyAZQyPk9GZURwUBmASDEml1m858g0iXJUY",authDomain:"capoo-idiom.firebaseapp.com",projectId:"capoo-idiom",storageBucket:"capoo-idiom.firebasestorage.app",messagingSenderId:"48128381920",appId:"1:48128381920:web:82da59df4046134414d185"};
@@ -289,12 +288,13 @@ function del(){if(!dflag){dflag=1;return note('再按一次「刪除此玩家」
 function home(){SCR='home';fsPoll();logIn();clearTimeout(X&&X.tm);X=null;const p=cur(),m=p.m;dayRoll(p);const st=stage(m),n=Object.keys(m.c).length,ls=live(m),due=dueFx().length,d=m.day,all=dayDone(d).every(x=>x);
  let sk=0,sm=0;SC.forEach((s,i)=>s.lv.forEach((_,l)=>{sk+=star(i,l);sm+=3}));
  const tk=TASKS.map(t=>{const T=tg(t),v=Math.min(T,t[2](d)),ok=v>=T;return `<div class="task ${ok?'ok':''}"><div class="ck">${ok?'✓':''}</div><div style="flex:1;min-width:0"><b>${t[0]} ${t[1].replace('#',T)}</b><div class="bar"><i style="width:${v/T*100}%"></i></div></div><small>${v}/${T}</small></div>`}).join('');
- const g=m.last?dnum(today())-dnum(m.last):9,hint=!m.last?'完成 1 個今日任務，就開始累積連續天數':g===0?'今天已經打卡囉！':g===1?'今天完成 1 個任務，就能繼續連續天數':ls>0?'睡袋會自動補上沒玩的日子':'完成 1 個任務，重新開始連續天數';
+ const g=m.last?dnum(today())-dnum(m.last):9,hint=!m.last?'今天完成 1 個任務，開始記第 1 天':g===0?'今天已經打卡囉！':g===1?'今天完成 1 個任務，就多 1 天':ls>0?'今天完成 1 個任務，請假卡會幫你補上沒來的日子':'今天完成 1 個任務，重新開始記天數';
+ const sk3=`<div class="streak"><b>持之以恆：連續 ${ls} 天</b><div class="paws">${[0,1,2].map(i=>`<span${i<ls%3?'':' class="off"'}>🐾</span>`).join('')}</div><div>${hint}</div><div>${m.free<2?`再連續 ${3-ls%3} 天，貓咪送你 1 張請假卡`:'請假卡拿滿了'}</div><div>📝 <b>請假卡 ${m.free} 張</b>：哪天沒來玩，會自動用掉，天數不歸零</div></div>`;
  app.innerHTML=`<div class="top"><button class="btn w" onclick="login()">👤 換人</button><button class="btn w" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0" onclick="avPick()">${avHTML(m.av||'capoo',28)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span></button><button class="btn w" onclick="cloud()">☁️ 備份</button></div>
 <div class="card cap">${capoo(HM||'h',96+st*10,accOf(m,st),gearEx(m,96+st*10))}<div class="nm">${STG[st][1]}</div><div class="tt">稱號：${titleOf(n)}</div>
-<div class="chips"><span class="chip">🐾 連續 ${ls} 天</span><span class="chip">🥩 ${m.meat}</span><span class="chip">💤 睡袋 ${m.free}</span></div>
-<div class="tt">${hint}</div><div class="row"><button class="btn g" onclick="feed()">🍖 餵胖橘 (5🥩)</button><button class="btn w" onclick="buyBag()">💤 買睡袋 (40🥩)</button></div></div>
-<div class="card" style="margin-top:12px"><b>📅 今日任務</b>${all?' <span class="badge">胖橘吃飽了！</span>':''}${tk}${all?'<div class="tt" style="margin-top:6px">今天的新題目到此結束，只能玩「溫故知新」，保護眼睛 👀</div>':''}</div>
+<div class="chips"><span class="chip">🥩 ${m.meat}</span></div>
+<div class="row"><button class="btn g" onclick="feed()">🍖 餵胖橘 (5🥩)</button></div></div>
+<div class="card" style="margin-top:12px"><b>📅 今日任務</b>${all?' <span class="badge">胖橘吃飽了！</span>':''}${sk3}${tk}${all?'<div class="tt" style="margin-top:6px">今天的新題目到此結束，只能玩「溫故知新」，保護眼睛 👀</div>':''}</div>
 <div class="g2" style="margin-top:12px"><button class="sc" style="grid-column:1/-1;background:#ffe3ec" onclick="house()"><div class="em">🏠</div><b>胖橘小屋</b><small>友好度 ${m.fp}　朋友 ${Object.keys(m.fr).length}/${FR.length} 位　${fLeft()?'朋友可以幫忙 '+fLeft()+' 次':''}</small></button><button class="sc ${all?'lk':''}" style="grid-column:1/-1;background:var(--act)" onclick="pzList()"><div class="em">🖼️</div><b>每日看圖猜成語</b><small>${pzHome(m)}</small></button><button class="sc ${all?'lk':''}" onclick="scenes()"><div class="em">🧩</div><b>填字冒險</b><small>★ ${sk}/${sm}</small></button>
 <button class="sc ${all?'lk':''}" onclick="fxStart()"><div class="em">🔍</div><b>火眼金睛</b><small>${due?'有 '+due+' 題想複習':'最高 '+m.hero.sc+' 分'}</small></button>
 <button class="sc ${all?'lk':''}" onclick="wrStart(0)"><div class="em">🖌️</div><b>龍飛鳳舞</b><small>手寫一個字　${d.wr}/10</small></button>
