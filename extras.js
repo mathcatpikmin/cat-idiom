@@ -99,7 +99,7 @@ let GC={t:0,sum:0,n:500};
 async function goalLoad(){const el=()=>document.getElementById('goal');const draw=()=>{const e=el();if(!e)return;const pc=Math.min(100,GC.sum/GC.n*100);e.innerHTML=`<b>🤝 大家一起答對 ${GC.sum} / ${GC.n} 題（本週）</b><div class="bar"><i style="width:${pc}%"></i></div>${isAdm()?`<div class="row" style="margin-top:6px"><input id="gn" class="in" inputmode="numeric" placeholder="改目標題數" style="max-width:150px"><button class="btn w" onclick="goalSet()">設定</button></div>`:''}`;
   const x=ex(),wk=monOf(today());if(GC.sum>=GC.n&&x.goalWk!==wk){x.goalWk=wk;gain(30);toast('🎉 全體目標達成！胖橘請你吃肉乾 +30')}};
  if(!DB||isG()){const e=el();if(e)e.style.display='none';return}
- draw();if(Date.now()-GC.t<60000)return;GC.t=Date.now();
+ draw();if(Date.now()-GC.t<600000)return;GC.t=Date.now();
  try{const [s,g]=await Promise.all([DB.collection('stats').limit(300).get(),DB.doc('goal/target').get()]);const wk=monOf(today());GC.sum=s.docs.reduce((a,d)=>{const v=d.data()||{};return a+(v.wk===wk?num(v.wc):0)},0);if(g.exists&&num(g.data().n))GC.n=num(g.data().n);draw()}catch(e){}}
 async function goalSet(){const n=num(+($('#gn')||{}).value);if(!isAdm()||!n)return toast('請輸入題數');try{await DB.doc('goal/target').set({n,t:Date.now()});GC.n=n;GC.t=0;goalLoad();toast('目標改好了')}catch(e){toast('設定失敗')}}
 function rptHTML(k){const m=k.m,x=m.x||{},w=Object.keys(m.w||{}).filter(a=>a in IDX).slice(0,5);
