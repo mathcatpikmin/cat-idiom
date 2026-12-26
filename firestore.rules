@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function game(c) {
+      return c in ['capoo_acct','capoo_saves','capoo_heroes','capoo_daily','capoo_fcs','capoo_fl','capoo_ib','capoo_par','capoo_lg','capoo_stats','capoo_adm','capoo_vs','capoo_house','capoo_pop','capoo_goal','capoo_lv'];
+    }
+    // 管理者密碼指紋：只能建立一次，不能列出、修改或刪除（要重設請在主控台刪除這份文件）
+    match /capoo_sec/pw {
+      allow get: if true;
+      allow create: if true;
+      allow update, delete, list: if false;
+    }
+    match /{collection}/{doc} {
+      allow read: if game(collection);
+      allow create, update: if game(collection) && request.resource.data.size() < 30;
+      allow delete: if false;
+    }
+  }
+}
