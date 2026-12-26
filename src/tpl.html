@@ -481,7 +481,7 @@ const GSV={
  lolly:{f:'<rect x="231" y="112" width="6" height="84" rx="3" fill="#fff" stroke="#c9d6e2" stroke-width="2"/><circle cx="234" cy="90" r="28" fill="#ff7aa8" stroke="#d94a7e" stroke-width="3"/><path d="M234 90m-20 0a20 20 0 1 0 40 0M234 90m-10 0a10 10 0 1 0 20 0M234 90m-2 0" stroke="#fff" stroke-width="5" fill="none" opacity=".95"/><path d="M216 74q6-10 16-12" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>'}
 };
 const gsv=(g,part)=>GSV[g]&&GSV[g][part]||'';
-const FIT={head:'translate(97 119) scale(1.4)',face:'translate(84 166) scale(1.49)',neck:'translate(2 92) scale(2.2)',body:'translate(12 302) scale(2.05)',back:'translate(27 303) scale(2.2)',hand:'translate(-10 218) scale(2.2)'};
+const FIT={head:'translate(97 119) scale(1.4)',face:'translate(84 166) scale(1.49)',neck:'translate(2 92) scale(2.2)',body:'translate(12 368) scale(2.05)',back:'translate(27 303) scale(2.2)',hand:'translate(-10 218) scale(2.2)'};
 const gfit=(i,p)=>{const g=gsv(i,p),it=GEAR.find(x=>x.id===i);return g&&it?`<g transform="${FIT[it.slot]}">${g}</g>`:''};
 function gearEx(m){const e=m.eq||{},ids=['body','neck','face','head','hand','back'].map(s=>e[s]).filter(Boolean);
  const mk=(p,c)=>{const s=ids.map(i=>gfit(i,p)).join('');return s?`<svg class="gsv ${c}" viewBox="0 0 595 900" aria-hidden="true">${s}</svg>`:''};
